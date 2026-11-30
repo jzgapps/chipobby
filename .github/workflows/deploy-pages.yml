@@ -1,5 +1,12 @@
 # Despliegue automático de la app Chip Obby en GitHub Pages.
-# Compila el frontend (modo estático con localStorage) y publica dist/.
+# Compila el frontend (modo estático con localStorage) y publica dist/ en la
+# rama gh-pages.
+#
+# Nota (29-nov-2026): el repositorio jzgapps/chipobby tiene Pages en modo
+# "legacy" (origen: rama gh-pages) y la API no permite cambiar build_type
+# (PATCH /pages devuelve 404 y DELETE está bloqueado por política del org).
+# Por eso se publica haciendo push de dist/ a gh-pages en lugar de usar
+# actions/deploy-pages.
 name: Desplegar en GitHub Pages
 
 on:
@@ -8,9 +15,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
@@ -38,18 +43,13 @@ jobs:
       - name: Compilar
         run: npm run build
 
-      - name: Subir artefacto de Pages
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Desplegar en GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Publicar dist/ en la rama gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd dist
+          git init -q .
+          git checkout -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Deploy de ${{ github.sha }}"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages

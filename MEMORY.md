@@ -12,8 +12,11 @@
   30 horas, **20 sesiones × 90 min**, organizado en **7 fases**.
 - **App web «Chip Obby»:** React 19 + Vite + Express + SQLite para que el niño siga el curso
   con progreso guardado, insignias, mapa, zona de adulto y guía completa por misión.
-- **Sitio en vivo (GitHub Pages):** https://chipobby.github.io/chipobby/
-- **Repositorio:** https://github.com/chipobby/chipobby.git (público; admin vía `gh` como `JZGSena`).
+- **Sitio en vivo (GitHub Pages):** https://jzgapps.github.io/chipobby/
+- **Repositorio:** https://github.com/jzgapps/chipobby.git (público; admin vía `gh` como `JZGSena`).
+  - **Migración 29-nov-2026:** el proyecto se movió de `chipobby/chipobby` a `jzgapps/chipobby`
+    (`git remote set-url origin …`). El repo anterior sigue existiendo con su propio Pages
+    (https://chipobby.github.io/chipobby/) pero ya no es el oficial.
 
 ---
 
@@ -44,9 +47,15 @@
 
 ### 2.3 Despliegue
 - Workflow `.github/workflows/deploy-pages.yml`: push a `main` → `npm ci` → `vite build` →
-  `upload-pages-artifact` → `deploy-pages@v4` (rama `gh-pages`).
-- GitHub Pages habilitado; environment `github-pages` con política de rama
-  (`protected_branches: true, custom_branch_policies: false`) para que `main` pueda desplegar.
+  **push forzado de `dist/` a la rama `gh-pages`** (modo legacy de Pages).
+  - *Historial:* originalmente usaba `upload-pages-artifact` + `deploy-pages@v4`, pero al
+    migrar al repo `jzgapps/chipobby` (29-nov-2026) Pages quedó en `build_type: legacy` y la
+    API no permite cambiarlo: `PATCH /repos/…/pages` → **404**, `DELETE` → **422** (bloqueado
+    por política del org), `POST` → **409** (ya existe). Por eso el workflow publica en la
+    rama `gh-pages`, que es la fuente que Pages construye automáticamente.
+- En el repo antiguo (`chipobby/chipobby`) el environment `github-pages` tuvo política de
+  rama (`protected_branches: true, custom_branch_policies: false`); en el repo nuevo el
+  primer push crea el environment por defecto (sin restricción).
 - Historial de fixes del workflow: bash expandía `${...}` dentro de `node -e` → se reemplazaron
   template literals por concatenación de strings.
 
@@ -155,10 +164,12 @@ RECURSOS/GUIA_USUARIO_NINO.html + scripts/generar-guia-pdf.mjs → GUIA_USUARIO_
 
 ### 4.8 Despliegue
 - Push a `main` dispara el workflow → revisar `gh run list` y confirmar `success`.
-- Tras desplegar, verificar en vivo: `https://chipobby.github.io/chipobby/` (bundle nuevo,
+- Tras desplegar, verificar en vivo: `https://jzgapps.github.io/chipobby/` (bundle nuevo,
   imágenes 200, indicador y panel de configuración presentes, consola limpia).
-- La rama `gh-pages` y el environment `github-pages` ya están configurados; no cambiar la
-  política de rama del environment sin verificarlo.
+- El workflow **publica `dist/` en la rama `gh-pages`** (git init dentro de `dist/` + push
+  forzado); no reintroducir `actions/deploy-pages` mientras Pages sea `legacy` en este repo
+  (el cambio de `build_type` no está permitido vía API — ver §2.3).
+- Tras un deploy, actualizar la rama local `gh-pages`: `git fetch origin gh-pages:gh-pages`.
 
 ### 4.9 Entorno y herramientas (gotchas conocidos)
 - Los comandos largos reciben **SIGTERM a los 120 s**: lanzar API/Vite/preview como procesos
@@ -204,11 +215,13 @@ node scripts/generar-guia-pdf.mjs   # Regenerar la guía del niño (PDF)
 
 ---
 
-## 7. Estado actual (27-nov-2026)
+## 7. Estado actual (29-nov-2026)
 
 - **Curso:** Fases 1–7 completadas y aprobadas (20 sesiones × 20 secciones).
 - **App:** funcional en modo servidor y modo estático; 3 suites de pruebas en verde
   (16/16 + 16/16 + 17/17).
-- **Despliegue:** último commit `7d37cb1` publicado con éxito en GitHub Pages;
-  sitio verificado en vivo (indicador, panel de configuración, imágenes y consola limpia).
+- **Repositorio:** migrado a `https://github.com/jzgapps/chipobby` (remote `origin`
+  actualizado); el repo antiguo `chipobby/chipobby` queda como referencia.
+- **Despliegue:** workflow adaptado a modo legacy (push de `dist/` a `gh-pages`);
+  sitio oficial en `https://jzgapps.github.io/chipobby/`.
 - **Pendiente para el usuario:** ninguna tarea abierta.
