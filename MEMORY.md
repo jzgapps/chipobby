@@ -14,9 +14,10 @@
   con progreso guardado, insignias, mapa, zona de adulto y guía completa por misión.
 - **Sitio en vivo (GitHub Pages):** https://jzgapps.github.io/chipobby/
 - **Repositorio:** https://github.com/jzgapps/chipobby.git (público; admin vía `gh` como `JZGSena`).
-  - **Migración 29-nov-2026:** el proyecto se movió de `chipobby/chipobby` a `jzgapps/chipobby`
-    (`git remote set-url origin …`). El repo anterior fue **eliminado por el usuario** el mismo
-    día; **solo existe el repo nuevo** y su sitio es el oficial.
+  - **Migración (29–30 nov 2026):** el repositorio fue **trasladado** de la cuenta `chipobby`
+    a `jzgapps` (mismo repo, ID `1473677707`; `git remote set-url origin …`). La URL antigua
+    `chipobby/chipobby` responde **301** y redirige al nuevo. **Solo existe un repo:**
+    `jzgapps/chipobby` y su sitio es el oficial.
 
 ---
 
@@ -53,9 +54,10 @@
     API no permite cambiarlo: `PATCH /repos/…/pages` → **404**, `DELETE` → **422** (bloqueado
     por política del org), `POST` → **409** (ya existe). Por eso el workflow publica en la
     rama `gh-pages`, que es la fuente que Pages construye automáticamente.
-- En el repo antiguo (`chipobby/chipobby`, **ya eliminado**) el environment `github-pages` tuvo
-  política de rama (`protected_branches: true, custom_branch_policies: false`); en el repo nuevo
-  el primer push crea el environment por defecto (sin restricción).
+- En la ubicación antigua (`chipobby/chipobby`, ya **trasladada** a `jzgapps`: la URL vieja
+  redirige 301) el environment `github-pages` tuvo política de rama
+  (`protected_branches: true, custom_branch_policies: false`); en la actual el environment
+  quedó en modo legacy desde `gh-pages` (ver §2.3).
 - Historial de fixes del workflow: bash expandía `${...}` dentro de `node -e` → se reemplazaron
   template literals por concatenación de strings.
 
@@ -220,9 +222,9 @@ node scripts/generar-guia-pdf.mjs   # Regenerar la guía del niño (PDF)
 - **Curso:** Fases 1–7 completadas y aprobadas (20 sesiones × 20 secciones).
 - **App:** funcional en modo servidor y modo estático; 3 suites de pruebas en verde
   (16/16 + 16/16 + 17/17).
-- **Repositorio:** `https://github.com/jzgapps/chipobby` (remote `origin` actualizado);
-  el repo antiguo `chipobby/chipobby` fue **eliminado por el usuario** (29-nov-2026) —
-  solo queda el repo nuevo.
+- **Repositorio:** `https://github.com/jzgapps/chipobby` — **único repo del proyecto**
+  (el repo `chipobby/chipobby` fue **trasladado** a esta ubicación: misma URL ID `1473677707`,
+  la vieja redirige 301 y el sitio antiguo `chipobby.github.io/chipobby/` responde 404).
 - **Despliegue:** workflow adaptado a modo legacy (push de `dist/` a `gh-pages`);
   sitio oficial en `https://jzgapps.github.io/chipobby/`.
 - **Pendiente para el usuario:** ninguna tarea abierta.
